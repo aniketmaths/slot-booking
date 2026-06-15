@@ -1,0 +1,40 @@
+datasource db {
+  provider = "sqlite" // swap to "postgresql" later
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  timezone  String   @default("UTC")
+  bookings  Booking[]
+}
+
+model Provider {
+  id       String   @id @default(cuid())
+  name     String
+  timezone String   @default("UTC")
+  slots    Slot[]
+}
+
+model Slot {
+  id          String   @id @default(cuid())
+  startTime   DateTime
+  endTime     DateTime
+  providerId  String
+  provider    Provider @relation(fields: [providerId], references: [id])
+  booking     Booking?
+}
+
+model Booking {
+  id      String   @id @default(cuid())
+  userId  String
+  slotId  String   @unique
+  user    User     @relation(fields: [userId], references: [id])
+  slot    Slot     @relation(fields: [slotId], references: [id])
+}
